@@ -3,7 +3,7 @@ import { createAccess, deleteAccess } from '../controllers/accessController.js';
 import { importFolders, lookUpRepo } from '../controllers/githubController.js';
 import { createPerson, deletePerson, updatePerson } from '../controllers/personController.js';
 import { createService, deleteService, updateService } from '../controllers/serviceController.js';
-import { createSampleTeam, getImpact, getTeam } from '../controllers/teamController.js';
+import { createSampleTeam, getImpact, getPlan, getTeam } from '../controllers/teamController.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -12,6 +12,7 @@ import {
   importRules,
   impactRules,
   personRules,
+  planRules,
   repoLinkRules,
   serviceRules,
 } from '../validators/teamValidators.js';
@@ -24,6 +25,7 @@ teamRoutes.use(requireAuth);
 teamRoutes.get('/team', getTeam);
 teamRoutes.post('/team/sample', createSampleTeam);
 teamRoutes.get('/impact', impactRules, validate, getImpact);
+teamRoutes.get('/plan', planRules, validate, getPlan);
 
 teamRoutes.get('/github', repoLinkRules, validate, lookUpRepo);
 teamRoutes.post('/github/import', importRules, validate, importFolders);

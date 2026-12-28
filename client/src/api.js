@@ -56,6 +56,8 @@ export const api = {
   getImpact: (awayIds, days) =>
     request(`/impact?away=${awayIds.join(',')}${days ? `&days=${days}` : ''}`),
 
+  getPlan: (protect) => request(`/plan?protect=${protect}`),
+
   lookUpRepo: (link) => request(`/github?${new URLSearchParams({ link })}`),
   importFolders: (services) => request('/github/import', { method: 'POST', body: { services } }),
 

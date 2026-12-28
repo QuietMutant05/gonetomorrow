@@ -41,6 +41,16 @@ const impact = {
   accessToRemove: [{ id: 'a1', personId: 'p1', system: 'AWS production', level: 'Admin' }],
 };
 
+const plan = {
+  protect: 'High',
+  scoreNow: 100,
+  scoreAfter: 0,
+  isPossible: true,
+  steps: [
+    { serviceId: 's1', personId: 'p2', reason: 'Runs the fewest services (0)', scoreAfter: 0 },
+  ],
+};
+
 function openPage() {
   render(
     <MemoryRouter>
@@ -51,6 +61,7 @@ function openPage() {
 
 beforeEach(() => {
   vi.spyOn(api, 'getTeam').mockResolvedValue(team);
+  vi.spyOn(api, 'getPlan').mockResolvedValue(plan);
   vi.spyOn(api, 'getImpact').mockResolvedValue(impact);
 });
 afterEach(() => {
@@ -79,7 +90,7 @@ it('offers the sample team when there is nothing yet', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Load the sample team' }));
 
   expect(load).toHaveBeenCalled();
-  expect(await screen.findByText('Shop')).toBeTruthy();
+  expect(await screen.findByRole('button', { name: /Asha/ })).toBeTruthy();
 });
 
 it('asks about a holiday with the number of days', async () => {
@@ -91,4 +102,12 @@ it('asks about a holiday with the number of days', async () => {
 
   expect(await screen.findByText('Find cover')).toBeTruthy();
   expect(api.getImpact).toHaveBeenLastCalledWith(['p1'], 14);
+});
+
+it('shows the smartest fix while nobody is chosen', async () => {
+  openPage();
+  expect(await screen.findByText('1 handover takes the risk from 100 to 0.')).toBeTruthy();
+
+  await userEvent.selectOptions(screen.getByLabelText('Protect'), 'Low');
+  expect(api.getPlan).toHaveBeenLastCalledWith('Low');
 });

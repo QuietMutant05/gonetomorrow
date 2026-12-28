@@ -74,6 +74,10 @@ export const impactRules = [
     .withMessage('Days must be a whole number from 1 to 365'),
 ];
 
+export const planRules = [
+  query('protect').optional().isIn(IMPORTANCE_LEVELS).withMessage('Unknown importance'),
+];
+
 export const repoLinkRules = [
   query('link').isString().isLength({ min: 3, max: 300 }).withMessage('Paste a GitHub link'),
 ];

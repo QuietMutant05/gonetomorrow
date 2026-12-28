@@ -173,6 +173,21 @@ describe('GET /api/impact', () => {
   });
 });
 
+describe('GET /api/plan', () => {
+  it('gives the fewest handovers for the sample team', async () => {
+    const team = (await post('/team/sample')).body;
+    const res = await get('/plan?protect=High');
+
+    const names = res.body.steps.map(
+      (step) => team.services.find((item) => item.id === step.serviceId).name,
+    );
+    expect(names).toEqual(['Cloud servers', 'Log-in']);
+    expect(res.body.scoreNow).toBe(team.score);
+    expect(res.body.scoreAfter).toBeLessThan(team.score);
+    expect((await get('/plan?protect=Huge')).status).toBe(400);
+  });
+});
+
 describe('who can see what', () => {
   it('refuses every route without a log-in', async () => {
     expect((await request(app).get('/api/team')).status).toBe(401);

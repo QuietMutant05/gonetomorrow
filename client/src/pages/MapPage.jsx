@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { ImpactPanel } from '../components/ImpactPanel.jsx';
 import { PersonPicker } from '../components/PersonPicker.jsx';
+import { PlanPanel } from '../components/PlanPanel.jsx';
 import { RiskScore } from '../components/RiskScore.jsx';
 import { ServiceMap } from '../components/ServiceMap.jsx';
 import { WhatIfControls } from '../components/WhatIfControls.jsx';
@@ -71,7 +72,7 @@ export function MapPage() {
       <WhatIfControls days={days} onChange={setDays} />
       <ServiceMap team={team} states={states} />
       <p className="muted map-help">Each line runs from a service to one that needs it.</p>
-      {impact && <ImpactPanel team={team} impact={impact} />}
+      {impact ? <ImpactPanel team={team} impact={impact} /> : <PlanPanel team={team} />}
     </>
   );
 }

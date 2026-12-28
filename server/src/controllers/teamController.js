@@ -1,5 +1,6 @@
 import { httpError } from '../middleware/httpError.js';
 import { findImpact } from '../logic/impact.js';
+import { findPlan } from '../logic/plan.js';
 import { findStates, riskScore } from '../logic/risk.js';
 import { Person } from '../models/Person.js';
 import { addSampleTeam } from '../sampleTeam.js';
@@ -27,6 +28,11 @@ export async function getImpact(req, res) {
   if (!everyoneExists) throw httpError(404, 'Person not found');
   const days = req.query.days ? Number(req.query.days) : undefined;
   res.json(findImpact(team, awayIds, days));
+}
+
+// GET /api/plan?protect=High
+export async function getPlan(req, res) {
+  res.json(findPlan(await loadTeam(req.userId), req.query.protect));
 }
 
 async function describeTeam(accountId) {
