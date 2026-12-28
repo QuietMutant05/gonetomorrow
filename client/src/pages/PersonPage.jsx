@@ -105,10 +105,10 @@ function AccessSection({ personId, team, change }) {
               <button
                 type="button"
                 className="button-danger"
-                aria-label={`Delete access to ${item.system}`}
-                onClick={() => change(() => api.deleteAccess(item.id))}
+                aria-label={`Mark access to ${item.system} as removed`}
+                onClick={() => change(() => api.removeAccess(item.id))}
               >
-                Delete
+                Mark as removed
               </button>
             </span>
           </li>

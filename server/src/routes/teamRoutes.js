@@ -1,6 +1,12 @@
 import { Router } from 'express';
-import { createAccess, deleteAccess } from '../controllers/accessController.js';
+import { createAccess, removeAccess } from '../controllers/accessController.js';
 import { importFolders, lookUpRepo } from '../controllers/githubController.js';
+import {
+  cancelHandover,
+  finishNextStep,
+  getHistory,
+  startHandover,
+} from '../controllers/handoverController.js';
 import { createPerson, deletePerson, updatePerson } from '../controllers/personController.js';
 import { createService, deleteService, updateService } from '../controllers/serviceController.js';
 import { createSampleTeam, getImpact, getPlan, getTeam } from '../controllers/teamController.js';
@@ -8,6 +14,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import {
   accessRules,
+  handoverRules,
   idRule,
   importRules,
   impactRules,
@@ -39,4 +46,9 @@ teamRoutes.put('/services/:id', idRule, serviceRules, validate, updateService);
 teamRoutes.delete('/services/:id', idRule, validate, deleteService);
 
 teamRoutes.post('/access', accessRules, validate, createAccess);
-teamRoutes.delete('/access/:id', idRule, validate, deleteAccess);
+teamRoutes.delete('/access/:id', idRule, validate, removeAccess);
+
+teamRoutes.get('/history', getHistory);
+teamRoutes.post('/handovers', handoverRules, validate, startHandover);
+teamRoutes.patch('/handovers/:id/steps', idRule, validate, finishNextStep);
+teamRoutes.delete('/handovers/:id', idRule, validate, cancelHandover);

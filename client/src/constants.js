@@ -1,6 +1,13 @@
-// Keep these two lists the same as in server/src/constants.js.
+// Keep these three lists the same as in server/src/constants.js.
 export const IMPORTANCE_LEVELS = ['Low', 'Medium', 'High'];
 export const ACCESS_LEVELS = ['Read', 'Write', 'Admin'];
+
+export const HANDOVER_STEPS = [
+  'Read how it works and where it runs',
+  'Watch an owner make a normal change',
+  'Make a change while an owner watches',
+  'Fix a practice failure alone',
+];
 
 // The length of a holiday when you first pick "On holiday".
 export const HOLIDAY_DAYS = 14;

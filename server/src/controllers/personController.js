@@ -1,5 +1,6 @@
 import { httpError } from '../middleware/httpError.js';
 import { Access } from '../models/Access.js';
+import { Handover } from '../models/Handover.js';
 import { Person } from '../models/Person.js';
 import { Service } from '../models/Service.js';
 import { toPlainPerson } from '../teamStore.js';
@@ -35,5 +36,6 @@ export async function deletePerson(req, res) {
   // MongoDB has no ON DELETE CASCADE, so clean up what pointed to this person.
   await Service.updateMany({ account: req.userId }, { $pull: { owners: id } });
   await Access.deleteMany({ account: req.userId, person: id });
+  await Handover.deleteMany({ account: req.userId, person: id });
   res.status(204).end();
 }

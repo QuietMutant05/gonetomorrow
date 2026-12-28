@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import { Header } from './components/Header.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
+import { HandoversPage } from './pages/HandoversPage.jsx';
 import { ImportPage } from './pages/ImportPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { MapPage } from './pages/MapPage.jsx';
@@ -20,6 +21,7 @@ export function App() {
           <Route path="/signup" element={<SignupPage />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<MapPage />} />
+            <Route path="/handovers" element={<HandoversPage />} />
             <Route path="/import" element={<ImportPage />} />
             <Route path="/people" element={<PeoplePage />} />
             <Route path="/people/:id" element={<PersonPage />} />

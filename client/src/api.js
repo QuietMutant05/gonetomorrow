@@ -70,5 +70,10 @@ export const api = {
   deleteService: (id) => request(`/services/${id}`, { method: 'DELETE' }),
 
   createAccess: (values) => request('/access', { method: 'POST', body: values }),
-  deleteAccess: (id) => request(`/access/${id}`, { method: 'DELETE' }),
+  removeAccess: (id) => request(`/access/${id}`, { method: 'DELETE' }),
+
+  startHandover: (values) => request('/handovers', { method: 'POST', body: values }),
+  finishNextStep: (id) => request(`/handovers/${id}/steps`, { method: 'PATCH' }),
+  cancelHandover: (id) => request(`/handovers/${id}`, { method: 'DELETE' }),
+  getHistory: () => request('/history'),
 };

@@ -62,6 +62,11 @@ export const accessRules = [
     .withMessage(`Level must be one of: ${ACCESS_LEVELS.join(', ')}`),
 ];
 
+export const handoverRules = [
+  body('service').isString().isMongoId().withMessage('Choose a service'),
+  body('person').isString().isMongoId().withMessage('Choose a person'),
+];
+
 // ?away=id1,id2: one or more MongoDB ids (24 characters each) with commas between them.
 export const impactRules = [
   query('away')

@@ -16,6 +16,7 @@ export function Header() {
             <NavLink to="/" end>
               Map
             </NavLink>
+            <NavLink to="/handovers">Handovers</NavLink>
             <NavLink to="/people">People</NavLink>
             <NavLink to="/services">Services</NavLink>
             <NavLink to="/import">From GitHub</NavLink>

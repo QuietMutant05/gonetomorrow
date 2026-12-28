@@ -22,6 +22,7 @@ const team = {
     },
   ],
   access: [],
+  handovers: [],
   score: 100,
 };
 
@@ -83,7 +84,13 @@ it('shows what stops and what to do when a person is pressed, and undoes it', as
 });
 
 it('offers the sample team when there is nothing yet', async () => {
-  api.getTeam.mockResolvedValueOnce({ people: [], services: [], access: [], score: 0 });
+  api.getTeam.mockResolvedValueOnce({
+    people: [],
+    services: [],
+    access: [],
+    handovers: [],
+    score: 0,
+  });
   const load = vi.spyOn(api, 'loadSampleTeam').mockResolvedValue(team);
   openPage();
 
@@ -110,4 +117,13 @@ it('shows the smartest fix while nobody is chosen', async () => {
 
   await userEvent.selectOptions(screen.getByLabelText('Protect'), 'Low');
   expect(api.getPlan).toHaveBeenLastCalledWith('Low');
+});
+
+it('starts a handover from the plan', async () => {
+  const start = vi.spyOn(api, 'startHandover').mockResolvedValue({});
+  openPage();
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Start handover' }));
+
+  expect(start).toHaveBeenCalledWith({ service: 's1', person: 'p2' });
 });

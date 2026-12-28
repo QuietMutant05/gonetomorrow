@@ -1,5 +1,6 @@
 import { httpError } from '../middleware/httpError.js';
 import { Access } from '../models/Access.js';
+import { LogEntry } from '../models/LogEntry.js';
 import { Person } from '../models/Person.js';
 import { toPlainAccess } from '../teamStore.js';
 
@@ -13,9 +14,19 @@ export async function createAccess(req, res) {
   res.status(201).json({ access: toPlainAccess(access) });
 }
 
-// DELETE /api/access/:id
-export async function deleteAccess(req, res) {
-  const access = await Access.findOneAndDelete({ _id: req.params.id, account: req.userId });
+// DELETE /api/access/:id: takes it off the list and keeps a note of it in the history.
+// It can't change the real system. The user does that, and records it here.
+export async function removeAccess(req, res) {
+  const access = await Access.findOneAndDelete({
+    _id: req.params.id,
+    account: req.userId,
+  }).populate('person');
   if (!access) throw httpError(404, 'Access not found');
+
+  await LogEntry.create({
+    account: req.userId,
+    kind: 'access',
+    text: `${access.level} access to ${access.system} was removed from ${access.person.name}.`,
+  });
   res.status(204).end();
 }

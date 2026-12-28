@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { nameOf } from '../utils/names.js';
 import { ErrorMessage } from './ErrorMessage.jsx';
+import { StartHandoverButton } from './StartHandoverButton.jsx';
 
 const PROTECT_LABELS = {
   High: 'the most important services',
@@ -10,7 +11,7 @@ const PROTECT_LABELS = {
 };
 
 // The smartest fix: the fewest handovers after which no single person leaving stops these services.
-export function PlanPanel({ team }) {
+export function PlanPanel({ team, change }) {
   const [protect, setProtect] = useState('High');
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState('');
@@ -52,12 +53,12 @@ export function PlanPanel({ team }) {
         </label>
       </div>
       <ErrorMessage message={error} />
-      {plan && <PlanSteps plan={plan} team={team} />}
+      {plan && <PlanSteps plan={plan} team={team} change={change} />}
     </section>
   );
 }
 
-function PlanSteps({ plan, team }) {
+function PlanSteps({ plan, team, change }) {
   const { steps, isPossible, scoreNow, scoreAfter } = plan;
   return (
     <>
@@ -82,6 +83,12 @@ function PlanSteps({ plan, team }) {
                 <strong>{nameOf(team.services, step.serviceId)}</strong>{' '}
                 <span className="tag">Risk {step.scoreAfter}</span>
                 <small>{step.reason}</small>
+                <StartHandoverButton
+                  serviceId={step.serviceId}
+                  personId={step.personId}
+                  team={team}
+                  change={change}
+                />
               </li>
             ))}
           </ol>

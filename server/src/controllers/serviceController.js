@@ -1,5 +1,6 @@
 import { httpError } from '../middleware/httpError.js';
 import { wouldMakeCircle } from '../logic/graph.js';
+import { Handover } from '../models/Handover.js';
 import { Service } from '../models/Service.js';
 import { loadTeam, toPlainService } from '../teamStore.js';
 
@@ -28,6 +29,7 @@ export async function deleteService(req, res) {
   const service = await Service.findOneAndDelete({ _id: id, account: req.userId });
   if (!service) throw httpError(404, 'Service not found');
   await Service.updateMany({ account: req.userId }, { $pull: { dependsOn: id } });
+  await Handover.deleteMany({ account: req.userId, service: id });
   res.status(204).end();
 }
 

@@ -17,7 +17,7 @@ export function MapPage() {
   const [answer, setAnswer] = useState(null);
   const [impactError, setImpactError] = useState('');
 
-  // Ask the server again whenever the people or the number of days change.
+  // Ask the server again whenever the people, the number of days or the team change.
   useEffect(() => {
     if (awayIds.length === 0) return;
     let ignore = false;
@@ -32,7 +32,7 @@ export function MapPage() {
     return () => {
       ignore = true;
     };
-  }, [awayIds, days]);
+  }, [awayIds, days, team]);
 
   function handleToggle(id) {
     const isAway = awayIds.includes(id);
@@ -72,7 +72,11 @@ export function MapPage() {
       <WhatIfControls days={days} onChange={setDays} />
       <ServiceMap team={team} states={states} />
       <p className="muted map-help">Each line runs from a service to one that needs it.</p>
-      {impact ? <ImpactPanel team={team} impact={impact} /> : <PlanPanel team={team} />}
+      {impact ? (
+        <ImpactPanel team={team} impact={impact} change={change} />
+      ) : (
+        <PlanPanel team={team} change={change} />
+      )}
     </>
   );
 }
