@@ -70,8 +70,17 @@ export function MapPage() {
       <ErrorMessage message={error || impactError} />
       <PersonPicker people={team.people} awayIds={awayIds} onToggle={handleToggle} />
       <WhatIfControls days={days} onChange={setDays} />
-      <ServiceMap team={team} states={states} />
-      <p className="muted map-help">Each line runs from a service to one that needs it.</p>
+      {team.services.length === 0 ? (
+        <p className="empty">
+          No services yet.{' '}
+          <Link to="/services/new">Add the first thing your team keeps running.</Link>
+        </p>
+      ) : (
+        <>
+          <ServiceMap team={team} states={states} />
+          <p className="muted map-help">Each line runs from a service to one that needs it.</p>
+        </>
+      )}
       {impact ? (
         <ImpactPanel team={team} impact={impact} change={change} />
       ) : (

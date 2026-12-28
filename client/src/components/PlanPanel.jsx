@@ -38,7 +38,7 @@ export function PlanPanel({ team, change }) {
         <div>
           <h2>The smartest fix</h2>
           <p className="muted">
-            The fewest handovers after which no one person leaving can stop what you protect.
+            The fewest handovers after which no single person leaving can stop what you protect.
           </p>
         </div>
         <label>

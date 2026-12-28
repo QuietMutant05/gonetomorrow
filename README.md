@@ -158,7 +158,7 @@ Errors look like `{ "message": "...", "fieldErrors": { "name": "Name is required
 
 ## Testing
 
-There are 63 tests for the server and 11 for the client. GitHub Actions runs them on every push, with the linter and the production build.
+There are 63 tests for the server and 12 for the client. GitHub Actions runs them on every push, with the linter and the production build.
 
 - **Rules:** states, domino effect, holidays, risk score, backup choice and the plan, without a database.
 - **API, against a real MongoDB:** every route, bad input, expired and forged tokens, and that one account can't read or change another one's team.

@@ -127,3 +127,9 @@ it('starts a handover from the plan', async () => {
 
   expect(start).toHaveBeenCalledWith({ service: 's1', person: 'p2' });
 });
+
+it('asks for a first service when there are only people', async () => {
+  api.getTeam.mockResolvedValueOnce({ ...team, services: [], score: 0 });
+  openPage();
+  expect(await screen.findByText(/No services yet/)).toBeTruthy();
+});
