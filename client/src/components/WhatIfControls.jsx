@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import { HOLIDAY_DAYS } from '../constants.js';
 
 // Gone for good, or only on holiday? `days` is null when they leave for good.
 export function WhatIfControls({ days, onChange }) {
   const onHoliday = days !== null;
+  const [isValid, setIsValid] = useState(true);
 
   function handleDaysChange(event) {
-    const value = Math.round(Number(event.target.value));
-    if (value >= 1 && value <= 365) onChange(value);
+    const value = Number(event.target.value);
+    const isWholeDays = Number.isInteger(value) && value >= 1 && value <= 365;
+    setIsValid(isWholeDays);
+    if (isWholeDays) onChange(value);
   }
 
   return (
@@ -15,7 +19,10 @@ export function WhatIfControls({ days, onChange }) {
         type="button"
         className="choice"
         aria-pressed={!onHoliday}
-        onClick={() => onChange(null)}
+        onClick={() => {
+          setIsValid(true);
+          onChange(null);
+        }}
       >
         Leaves for good
       </button>
@@ -34,6 +41,7 @@ export function WhatIfControls({ days, onChange }) {
           days
         </label>
       )}
+      {onHoliday && !isValid && <span className="field-error">Use a number from 1 to 365.</span>}
     </div>
   );
 }

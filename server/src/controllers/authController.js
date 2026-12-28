@@ -27,7 +27,7 @@ export async function login(req, res) {
   const user = await User.findOne({ email }).select('+passwordHash');
   const passwordIsRight = user && (await bcrypt.compare(password, user.passwordHash));
 
-  // Same message for both cases, so nobody can use this to find out who has an account.
+  // The same message for both cases, so it doesn't say which of the two was wrong.
   if (!passwordIsRight) throw httpError(401, 'Wrong email or password');
 
   res.json({ token: createToken(user), user: toPublicUser(user) });

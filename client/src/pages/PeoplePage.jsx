@@ -7,7 +7,7 @@ import { useTeam } from '../useTeam.js';
 import { servicesRunBy } from '../utils/names.js';
 
 export function PeoplePage() {
-  const { team, error, change } = useTeam();
+  const { team, error, saving, change } = useTeam();
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
 
@@ -37,7 +37,7 @@ export function PeoplePage() {
           maxLength={60}
           onChange={(event) => setRole(event.target.value)}
         />
-        <button type="submit" className="button">
+        <button type="submit" className="button" disabled={saving}>
           Add person
         </button>
       </form>

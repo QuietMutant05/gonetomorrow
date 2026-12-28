@@ -146,7 +146,7 @@ function DeleteButton({ person }) {
   const [error, setError] = useState('');
 
   async function handleDelete() {
-    if (!window.confirm(`Delete ${person.name} and their access list? This can't be undone.`)) {
+    if (!window.confirm(`Delete ${person.name}? This can't be undone.`)) {
       return;
     }
     try {

@@ -11,7 +11,8 @@ import { WhatIfControls } from '../components/WhatIfControls.jsx';
 import { useTeam } from '../useTeam.js';
 
 export function MapPage() {
-  const { team, error, change } = useTeam();
+  const { team, error, saving, change } = useTeam();
+  const [protect, setProtect] = useState('High');
   const [awayIds, setAwayIds] = useState([]);
   const [days, setDays] = useState(null);
   const [answer, setAnswer] = useState(null);
@@ -43,7 +44,9 @@ export function MapPage() {
     return error ? <ErrorMessage message={error} /> : <p className="muted">Loading…</p>;
   }
   if (team.people.length === 0 && team.services.length === 0) {
-    return <EmptyTeam error={error} onLoadSample={() => change(api.loadSampleTeam)} />;
+    return (
+      <EmptyTeam error={error} saving={saving} onLoadSample={() => change(api.loadSampleTeam)} />
+    );
   }
 
   // The answer counts only if it is for the people and days chosen now.
@@ -64,7 +67,7 @@ export function MapPage() {
             <p className="tag">Sample team: these people are made up</p>
           )}
         </div>
-        <RiskScore now={team.score} after={impact?.scoreAfter} />
+        <RiskScore now={team.score} after={impact?.scoreAfter} days={impact?.days} />
       </div>
 
       <ErrorMessage message={error || impactError} />
@@ -84,20 +87,20 @@ export function MapPage() {
       {impact ? (
         <ImpactPanel team={team} impact={impact} change={change} />
       ) : (
-        <PlanPanel team={team} change={change} />
+        <PlanPanel team={team} protect={protect} onProtectChange={setProtect} change={change} />
       )}
     </>
   );
 }
 
-function EmptyTeam({ error, onLoadSample }) {
+function EmptyTeam({ error, saving, onLoadSample }) {
   return (
     <div className="empty">
       <h1>Find out who your team can’t lose</h1>
       <p>Add your people and the services they run, or look around with a made-up team first.</p>
       <ErrorMessage message={error} />
       <div className="empty-actions">
-        <button type="button" className="button" onClick={onLoadSample}>
+        <button type="button" className="button" disabled={saving} onClick={onLoadSample}>
           Load the sample team
         </button>
         <Link to="/people" className="button-plain">

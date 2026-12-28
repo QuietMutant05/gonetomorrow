@@ -37,6 +37,14 @@ describe('layoutMap', () => {
     expect(direct.path).not.toContain('L');
   });
 
+  it('copes with a circle', () => {
+    const circle = [
+      { id: 'a', dependsOn: ['b'] },
+      { id: 'b', dependsOn: ['a'] },
+    ];
+    expect(layoutMap(circle).lines).toHaveLength(2);
+  });
+
   it('copes with an empty team', () => {
     expect(layoutMap([]).lines).toEqual([]);
   });

@@ -35,11 +35,11 @@ describe('findPlan', () => {
       service('shop', ['ana', 'ben'], 'High', ['servers']),
       service('blog', ['cy'], 'Low'),
     ];
-    const plan = findPlan({ people, services });
+    const plan = findPlan({ people, services, handovers: [] });
 
     expect(plan.steps.map((step) => step.serviceId)).toEqual(['servers']);
     expect(plan.scoreAfter).toBeLessThan(plan.scoreNow);
-    expect(findPlan({ people, services }, 'Low').steps).toHaveLength(2);
+    expect(findPlan({ people, services, handovers: [] }, 'Low').steps).toHaveLength(2);
   });
 
   it('starts with the service that the most depends on', () => {
@@ -47,16 +47,24 @@ describe('findPlan', () => {
       service('shop', ['ana'], 'High', ['servers']),
       service('servers', ['ana'], 'High'),
     ];
-    expect(findPlan({ people, services }).steps[0].serviceId).toBe('servers');
+    expect(findPlan({ people, services, handovers: [] }).steps[0].serviceId).toBe('servers');
   });
 
   it('has no steps for a team that is already safe', () => {
-    const plan = findPlan({ people, services: [service('shop', ['ana', 'ben'], 'High')] });
+    const plan = findPlan({
+      people,
+      services: [service('shop', ['ana', 'ben'], 'High')],
+      handovers: [],
+    });
     expect(plan).toMatchObject({ steps: [], scoreNow: 0, scoreAfter: 0, isPossible: true });
   });
 
   it('says so when the team is too small', () => {
-    const plan = findPlan({ people: [people[0]], services: [service('shop', ['ana'], 'High')] });
+    const plan = findPlan({
+      people: [people[0]],
+      services: [service('shop', ['ana'], 'High')],
+      handovers: [],
+    });
     expect(plan).toMatchObject({ steps: [], isPossible: false });
   });
 
@@ -71,7 +79,7 @@ describe('findPlan', () => {
             service('b', b, 'High', ['a']),
             service('c', c, 'Low', ['b']),
           ];
-          const { steps } = findPlan({ people, services });
+          const { steps } = findPlan({ people, services, handovers: [] });
           expect(isSafe(applySteps(services, steps))).toBe(true);
           expect(steps.length).toBe(fewestByTryingEverything(services));
         }

@@ -42,12 +42,17 @@ export const serviceRules = [
   requiredText('name', 'Name'),
   body('importance')
     .default('Medium')
+    .isString()
+    .bail()
     .isIn(IMPORTANCE_LEVELS)
     .withMessage(`Importance must be one of: ${IMPORTANCE_LEVELS.join(', ')}`),
   ...idList('owners', 'Owners'),
   ...idList('dependsOn', 'Needed services'),
   body('safeDays')
     .default(0)
+    .not()
+    .isArray()
+    .bail()
     .isInt({ min: 0, max: 365 })
     .withMessage('Days must be a whole number from 0 to 365')
     .toInt(),
@@ -58,6 +63,8 @@ export const accessRules = [
   requiredText('system', 'System'),
   body('level')
     .default('Read')
+    .isString()
+    .bail()
     .isIn(ACCESS_LEVELS)
     .withMessage(`Level must be one of: ${ACCESS_LEVELS.join(', ')}`),
 ];
@@ -70,17 +77,26 @@ export const handoverRules = [
 // ?away=id1,id2: one or more MongoDB ids (24 characters each) with commas between them.
 export const impactRules = [
   query('away')
+    .isString()
+    .bail()
     .matches(/^[a-f\d]{24}(,[a-f\d]{24}){0,19}$/i)
     .withMessage('Choose who is leaving'),
   // Left out when they leave for good.
   query('days')
     .optional()
+    .isString()
+    .bail()
     .isInt({ min: 1, max: 365 })
     .withMessage('Days must be a whole number from 1 to 365'),
 ];
 
 export const planRules = [
-  query('protect').optional().isIn(IMPORTANCE_LEVELS).withMessage('Unknown importance'),
+  query('protect')
+    .optional()
+    .isString()
+    .bail()
+    .isIn(IMPORTANCE_LEVELS)
+    .withMessage('Unknown importance'),
 ];
 
 export const repoLinkRules = [

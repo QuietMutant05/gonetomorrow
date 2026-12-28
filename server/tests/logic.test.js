@@ -78,19 +78,31 @@ describe('suggestBackup', () => {
     const team = {
       people,
       services: [payments, service('database', ['ben']), service('mail', ['ben'])],
+      handovers: [],
     };
     expect(suggestBackup(payments, team).personId).toBe('ben');
   });
 
   it('otherwise takes the person who runs the fewest services', () => {
     const payments = service('payments', ['ana']);
-    const team = { people, services: [payments, service('mail', ['ben'])] };
+    const team = { people, services: [payments, service('mail', ['ben'])], handovers: [] };
+    expect(suggestBackup(payments, team).personId).toBe('cy');
+  });
+
+  it('sticks with someone who is already learning it', () => {
+    const payments = service('payments', ['ana'], { dependsOn: ['database'] });
+    const team = {
+      people,
+      services: [payments, service('database', ['ben'])],
+      handovers: [{ serviceId: 'payments', personId: 'cy' }],
+    };
     expect(suggestBackup(payments, team).personId).toBe('cy');
   });
 
   it('never suggests an owner or someone who is leaving', () => {
     const payments = service('payments', ['ana']);
-    expect(suggestBackup(payments, { people, services: [payments] }, ['ben', 'cy'])).toBe(null);
+    const team = { people, services: [payments], handovers: [] };
+    expect(suggestBackup(payments, team, ['ben', 'cy'])).toBe(null);
   });
 });
 
@@ -126,6 +138,7 @@ describe('findImpact', () => {
       { id: '1', personId: 'ana', system: 'AWS', level: 'Admin' },
       { id: '2', personId: 'ben', system: 'AWS', level: 'Read' },
     ],
+    handovers: [],
   };
   const impact = findImpact(team, ['ana']);
 
@@ -154,7 +167,7 @@ describe('findImpact', () => {
       service('servers', ['ana']),
       service('login', ['ana'], { dependsOn: ['servers'], safeDays: 30 }),
     ];
-    const holiday = findImpact({ people, services, access: [] }, ['ana'], 14);
+    const holiday = findImpact({ people, services, access: [], handovers: [] }, ['ana'], 14);
     expect(holiday.services[1].state).toBe('hit');
     expect(holiday.handovers.map((item) => item.serviceId)).toEqual(['servers']);
   });

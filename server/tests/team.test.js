@@ -53,16 +53,18 @@ describe('people', () => {
     expect(await Person.countDocuments()).toBe(0);
   });
 
-  it('cleans up owners and access when a person is deleted', async () => {
+  it('keeps a person whose access is still open, and cleans up when they are deleted', async () => {
     const person = await addPerson('Asha');
     await addService('Shop', { owners: [person.id] });
-    await post('/access', { person: person.id, system: 'AWS', level: 'Admin' });
+    const { access } = (await post('/access', { person: person.id, system: 'AWS' })).body;
 
+    expect((await remove(`/people/${person.id}`)).status).toBe(409);
+    await remove(`/access/${access.id}`);
     expect((await remove(`/people/${person.id}`)).status).toBe(204);
 
     const { body } = await get('/team');
+    expect(body.people).toEqual([]);
     expect(body.services[0].owners).toEqual([]);
-    expect(body.access).toEqual([]);
   });
 });
 
@@ -213,6 +215,19 @@ describe('who can see what', () => {
 });
 
 describe('errors', () => {
+  it('answers 400 when a list arrives where one value belongs', async () => {
+    const person = await addPerson('Asha');
+    const answers = [
+      await post('/services', { name: 'Shop', importance: ['High'] }),
+      await post('/services', { name: 'Shop', safeDays: [5] }),
+      await post('/access', { person: person.id, system: 'AWS', level: ['Read'] }),
+      await get('/plan?protect=High&protect=High'),
+      await get(`/impact?away=${person.id}&away=${person.id}`),
+      await get(`/impact?away=${person.id}&days=1&days=2`),
+    ];
+    expect(answers.map((res) => res.status)).toEqual([400, 400, 400, 400, 400, 400]);
+  });
+
   it('answers 400 for broken JSON and an id that is not an id', async () => {
     const broken = await request(app)
       .post('/api/people')

@@ -9,8 +9,10 @@ export function layoutMap(services) {
 
   function findColumn(service) {
     if (columnOf[service.id] === undefined) {
+      // Start at 0, so that a circle can't make this go round forever. The server refuses circles,
+      // but two people saving at the same moment could still make one.
+      columnOf[service.id] = 0;
       const needed = services.filter((other) => service.dependsOn.includes(other.id));
-      // The server refuses circles, so this always reaches a service that needs nothing.
       columnOf[service.id] = needed.length === 0 ? 0 : Math.max(...needed.map(findColumn)) + 1;
     }
     return columnOf[service.id];

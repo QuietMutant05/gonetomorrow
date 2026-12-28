@@ -22,7 +22,8 @@ export async function findWhoKnowsWhat({ owner, repo }) {
     .filter((file) => file.type === 'dir' && !file.name.startsWith('.'))
     .map((file) => file.name);
 
-  // One request for each folder: its latest 100 commits.
+  // One request for each folder: its latest 100 commits. GitHub allows 60 requests an hour
+  // without a log-in, so a big repo takes 13 of them.
   const results = await Promise.all(
     folders.slice(0, MAX_FOLDERS).map(async (folder) => {
       const path = encodeURIComponent(folder);
@@ -66,7 +67,7 @@ async function fetchJson(url) {
 
   if (response.status === 404) throw httpError(404, 'That repo was not found, or it is private');
   if (response.status === 403 || response.status === 429) {
-    throw httpError(429, 'GitHub allows 60 lookups an hour without a log-in. Try again later.');
+    throw httpError(429, 'GitHub’s hourly limit is used up. Try again in an hour.');
   }
   if (!response.ok) throw httpError(502, 'GitHub gave an unexpected answer. Try again later.');
   return response.json();

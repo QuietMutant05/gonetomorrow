@@ -1,9 +1,10 @@
 // The team's risk from 0 to 100, today and, when someone is chosen, after they have gone.
-export function RiskScore({ now, after }) {
+export function RiskScore({ now, after, days }) {
   const shown = after ?? now;
+  const label = days ? `Risk without them for ${days} days` : 'Risk without them';
   return (
     <div className="score">
-      <p className="score-label">{after === undefined ? 'Risk today' : 'Risk without them'}</p>
+      <p className="score-label">{after === undefined ? 'Risk today' : label}</p>
       <p className="score-number">
         {after !== undefined && <span className="score-before">{now} →</span>} {shown}
         <span className="score-max"> / 100</span>

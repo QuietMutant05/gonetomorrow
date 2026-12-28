@@ -30,12 +30,17 @@ export async function updatePerson(req, res) {
 // DELETE /api/people/:id
 export async function deletePerson(req, res) {
   const { id } = req.params;
+  // Deleting someone must not hide access that is still open.
+  const openAccess = await Access.countDocuments({ account: req.userId, person: id });
+  if (openAccess > 0) {
+    throw httpError(409, `Mark their access as removed first (${openAccess} left)`);
+  }
+
   const person = await Person.findOneAndDelete({ _id: id, account: req.userId });
   if (!person) throw httpError(404, 'Person not found');
 
   // MongoDB has no ON DELETE CASCADE, so clean up what pointed to this person.
   await Service.updateMany({ account: req.userId }, { $pull: { owners: id } });
-  await Access.deleteMany({ account: req.userId, person: id });
   await Handover.deleteMany({ account: req.userId, person: id });
   res.status(204).end();
 }

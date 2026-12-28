@@ -66,7 +66,10 @@ describe('a handover', () => {
 
     await startHandover('Cloud servers', 'Kabir');
     await startHandover('Log-in', 'Dev');
-    await send('delete', `/people/${personId('Kabir')}`);
+    for (const access of team.access.filter((item) => item.personId === personId('Kabir'))) {
+      await send('delete', `/access/${access.id}`);
+    }
+    expect((await send('delete', `/people/${personId('Kabir')}`)).status).toBe(204);
     await send('delete', `/services/${(await serviceNamed('Log-in')).id}`);
     expect((await send('get', '/team')).body.handovers).toEqual([]);
   });

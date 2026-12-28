@@ -6,6 +6,7 @@ import { api } from './api.js';
 export function useTeam() {
   const [team, setTeam] = useState(null);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     // If the user leaves the page before the answer arrives, the answer is ignored.
@@ -20,16 +21,21 @@ export function useTeam() {
   }, []);
 
   const change = useCallback(async (action) => {
+    setSaving(true);
     try {
       await action();
       setTeam(await api.getTeam());
       setError('');
       return true;
     } catch (err) {
-      setError(err.message);
+      // These forms are short, so the first field message says enough.
+      const [fieldMessage] = Object.values(err.fieldErrors ?? {});
+      setError(fieldMessage ?? err.message);
       return false;
+    } finally {
+      setSaving(false);
     }
   }, []);
 
-  return { team, error, change };
+  return { team, error, saving, change };
 }

@@ -11,8 +11,7 @@ const PROTECT_LABELS = {
 };
 
 // The smartest fix: the fewest handovers after which no single person leaving stops these services.
-export function PlanPanel({ team, change }) {
-  const [protect, setProtect] = useState('High');
+export function PlanPanel({ team, protect, onProtectChange, change }) {
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState('');
 
@@ -43,7 +42,7 @@ export function PlanPanel({ team, change }) {
         </div>
         <label>
           Protect{' '}
-          <select value={protect} onChange={(event) => setProtect(event.target.value)}>
+          <select value={protect} onChange={(event) => onProtectChange(event.target.value)}>
             {Object.entries(PROTECT_LABELS).map(([level, label]) => (
               <option key={level} value={level}>
                 {label}

@@ -20,7 +20,7 @@ Tools such as CodeScene already look at this risk through code history. This app
 - **Risk score.** From 0 to 100: the share of the team's work that isn't safe, with important services counting more.
 - **The smartest fix.** The fewest handovers after which no single person leaving can stop what you protect, with who should learn what and why.
 - **Handovers you can prove.** A backup counts only after four steps, from reading how it works to fixing a practice failure alone.
-- **A history.** Every finished handover and every removed access is written down with its date, and entries are never changed.
+- **A history.** Every finished handover and every removed access is written down with its date, and entries are never changed. A person can't be deleted while their access is still open.
 - **From GitHub.** Paste a public repo to see who has worked in which folder. Only names are shown, and nothing is saved unless you tick it.
 - **Accounts.** Each account has its own team, and nobody else can see it.
 
@@ -131,7 +131,7 @@ erDiagram
 - **Domino effect.** A breadth-first search starts at every service that is `down` and follows the "needs" links. Whatever it reaches is `hit`.
 - **Risk score.** Low, Medium and High count 1, 2 and 3 points. The score is the points of all services that aren't `safe`, divided by all points.
 - **Fewest handovers.** The plan takes the services you protect and everything they need, and adds a second person to each one that has fewer than two. No plan can be shorter, because one handover gives one person to one service, and each of these needs its own. A test checks this against 125 small teams by trying every possible plan.
-- **Who should learn it.** First someone who already runs a connected service, then whoever runs the fewest.
+- **Who should learn it.** First someone who already runs a connected service, then whoever runs the fewest. Someone who is already learning it always comes first.
 
 ### API
 
@@ -158,7 +158,7 @@ Errors look like `{ "message": "...", "fieldErrors": { "name": "Name is required
 
 ## Testing
 
-There are 63 tests for the server and 12 for the client. GitHub Actions runs them on every push, with the linter and the production build.
+There are 65 tests for the server and 13 for the client. GitHub Actions runs them on every push, with the linter and the production build.
 
 - **Rules:** states, domino effect, holidays, risk score, backup choice and the plan, without a database.
 - **API, against a real MongoDB:** every route, bad input, expired and forged tokens, and that one account can't read or change another one's team.
@@ -204,7 +204,8 @@ Frigga asks for:
 
 - **It records access, it doesn't change it.** Someone still has to remove the account in AWS or GitHub.
 - **It believes what you type.** A person ticked as an owner on the service form counts at once. Only backups added through a handover have to finish the steps.
-- **Commits don't prove knowledge.** The GitHub page only makes suggestions. It reads the top folders and the latest 100 commits in each, and GitHub allows 60 requests an hour without a log-in.
+- **Commits don't prove knowledge.** The GitHub page only makes suggestions. It reads the top folders and the latest 100 commits in each, and GitHub allows 60 requests an hour without a log-in, and one lookup takes up to 13.
+- **Two saves at the same moment** can still make two services need each other in a circle. The map copes with it, but the form refuses it only one save at a time.
 - **Two people at the same moment.** If two people press the last step of a handover at the same instant, the history can get the entry twice.
 - **No transactions.** Deleting a person changes several collections one after another. If the server stopped halfway, some links could be left behind.
 - **One log-in per team.** There are no roles, and no way to invite others to the same team.
