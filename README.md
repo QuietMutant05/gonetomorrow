@@ -58,28 +58,14 @@ Open http://localhost:4000, create an account with any email, and press **Load t
 
 You need [Node.js](https://nodejs.org) 22.12 or newer, and MongoDB: either [installed on your computer](https://www.mongodb.com/docs/manual/installation/) or a free cluster on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register).
 
-1. Install the packages. One install covers the server and the client.
+```bash
+git clone https://github.com/QuietMutant05/gonetomorrow.git
+cd gonetomorrow
+npm install      # one install covers the server and the client
+npm run setup    # makes server/.env with a new random secret
+```
 
-   ```bash
-   npm install
-   ```
-
-2. Copy the settings file.
-
-   ```bash
-   # macOS, Linux
-   cp server/.env.example server/.env
-   # Windows
-   copy server\.env.example server\.env
-   ```
-
-3. Make a secret and paste it after `JWT_SECRET=` in `server/.env`.
-
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-
-4. Only for Atlas: replace `MONGODB_URI` with your connection string, with `gonetomorrow` after the last slash as the database name.
+For Atlas, also open `server/.env` and replace `MONGODB_URI` with your connection string, with `gonetomorrow` after the last slash as the database name.
 
 ## Running it
 

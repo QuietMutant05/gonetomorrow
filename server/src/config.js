@@ -12,5 +12,5 @@ export const config = {
 };
 
 if (!config.jwtSecret) {
-  throw new Error('JWT_SECRET is missing. Copy server/.env.example to server/.env and set it.');
+  throw new Error('JWT_SECRET is missing. Run "npm run setup" once to make server/.env.');
 }
