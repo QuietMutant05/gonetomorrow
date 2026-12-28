@@ -1,0 +1,74 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { api } from '../src/api.js';
+import { MapPage } from '../src/pages/MapPage.jsx';
+
+const team = {
+  people: [
+    { id: 'p1', name: 'Asha', role: 'Engineer', isSample: false },
+    { id: 'p2', name: 'Ravi', role: '', isSample: false },
+  ],
+  services: [
+    { id: 's1', name: 'Shop', importance: 'High', owners: ['p1'], dependsOn: [], state: 'thin' },
+  ],
+  access: [],
+  score: 100,
+};
+
+const impact = {
+  awayIds: ['p1'],
+  scoreNow: 100,
+  scoreAfter: 100,
+  services: [{ id: 's1', state: 'down', ownersLeft: [] }],
+  handovers: [
+    {
+      serviceId: 's1',
+      urgent: true,
+      backup: { personId: 'p2', reason: 'Runs the fewest services (0)' },
+    },
+  ],
+  accessToRemove: [{ id: 'a1', personId: 'p1', system: 'AWS production', level: 'Admin' }],
+};
+
+function openPage() {
+  render(
+    <MemoryRouter>
+      <MapPage />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  vi.spyOn(api, 'getTeam').mockResolvedValue(team);
+  vi.spyOn(api, 'getImpact').mockResolvedValue(impact);
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+it('shows what stops and what to do when a person is pressed, and undoes it', async () => {
+  openPage();
+  expect(await screen.findByText('Only one person')).toBeTruthy();
+
+  await userEvent.click(screen.getByRole('button', { name: /Asha/ }));
+  expect(await screen.findByText('Nobody can run it')).toBeTruthy();
+  expect(screen.getByText('AWS production')).toBeTruthy();
+  expect(screen.getByText('Before they go')).toBeTruthy();
+
+  await userEvent.click(screen.getByRole('button', { name: /Asha/ }));
+  expect(screen.getByText('Only one person')).toBeTruthy();
+});
+
+it('offers the sample team when there is nothing yet', async () => {
+  api.getTeam.mockResolvedValueOnce({ people: [], services: [], access: [], score: 0 });
+  const load = vi.spyOn(api, 'loadSampleTeam').mockResolvedValue(team);
+  openPage();
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Load the sample team' }));
+
+  expect(load).toHaveBeenCalled();
+  expect(await screen.findByText('Shop')).toBeTruthy();
+});
