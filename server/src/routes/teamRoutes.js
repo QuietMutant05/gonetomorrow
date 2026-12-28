@@ -1,0 +1,34 @@
+import { Router } from 'express';
+import { createAccess, deleteAccess } from '../controllers/accessController.js';
+import { createPerson, deletePerson, updatePerson } from '../controllers/personController.js';
+import { createService, deleteService, updateService } from '../controllers/serviceController.js';
+import { createSampleTeam, getImpact, getTeam } from '../controllers/teamController.js';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validate } from '../middleware/validate.js';
+import {
+  accessRules,
+  idRule,
+  impactRules,
+  personRules,
+  serviceRules,
+} from '../validators/teamValidators.js';
+
+export const teamRoutes = Router();
+
+// Every route below needs a logged-in user.
+teamRoutes.use(requireAuth);
+
+teamRoutes.get('/team', getTeam);
+teamRoutes.post('/team/sample', createSampleTeam);
+teamRoutes.get('/impact', impactRules, validate, getImpact);
+
+teamRoutes.post('/people', personRules, validate, createPerson);
+teamRoutes.put('/people/:id', idRule, personRules, validate, updatePerson);
+teamRoutes.delete('/people/:id', idRule, validate, deletePerson);
+
+teamRoutes.post('/services', serviceRules, validate, createService);
+teamRoutes.put('/services/:id', idRule, serviceRules, validate, updateService);
+teamRoutes.delete('/services/:id', idRule, validate, deleteService);
+
+teamRoutes.post('/access', accessRules, validate, createAccess);
+teamRoutes.delete('/access/:id', idRule, validate, deleteAccess);

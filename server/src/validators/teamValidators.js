@@ -1,0 +1,65 @@
+import { body, param, query } from 'express-validator';
+import { ACCESS_LEVELS, IMPORTANCE_LEVELS } from '../constants.js';
+
+function requiredText(field, label) {
+  return body(field)
+    .isString()
+    .withMessage(`${label} is required`)
+    .bail()
+    .trim()
+    .notEmpty()
+    .withMessage(`${label} is required`)
+    .isLength({ max: 60 })
+    .withMessage(`${label} can have 60 characters at most`);
+}
+
+// A list of ids, such as the owners of a service. Leaving it out means an empty list.
+function idList(field, label) {
+  return [
+    body(field)
+      .default([])
+      .isArray({ max: 200 })
+      .withMessage(`${label} must be a list`)
+      // The same id twice would count one person as two owners.
+      .customSanitizer((ids) => (Array.isArray(ids) ? [...new Set(ids)] : ids)),
+    body(`${field}.*`).isString().isMongoId().withMessage(`${label} has an id that isn't valid`),
+  ];
+}
+
+export const idRule = param('id').isMongoId().withMessage('That is not a valid id');
+
+export const personRules = [
+  requiredText('name', 'Name'),
+  body('role')
+    .default('')
+    .isString()
+    .trim()
+    .isLength({ max: 60 })
+    .withMessage('Role can have 60 characters at most'),
+];
+
+export const serviceRules = [
+  requiredText('name', 'Name'),
+  body('importance')
+    .default('Medium')
+    .isIn(IMPORTANCE_LEVELS)
+    .withMessage(`Importance must be one of: ${IMPORTANCE_LEVELS.join(', ')}`),
+  ...idList('owners', 'Owners'),
+  ...idList('dependsOn', 'Needed services'),
+];
+
+export const accessRules = [
+  body('person').isString().isMongoId().withMessage('Choose a person'),
+  requiredText('system', 'System'),
+  body('level')
+    .default('Read')
+    .isIn(ACCESS_LEVELS)
+    .withMessage(`Level must be one of: ${ACCESS_LEVELS.join(', ')}`),
+];
+
+// ?away=id1,id2: one or more MongoDB ids (24 characters each) with commas between them.
+export const impactRules = [
+  query('away')
+    .matches(/^[a-f\d]{24}(,[a-f\d]{24}){0,19}$/i)
+    .withMessage('Choose who is leaving'),
+];
