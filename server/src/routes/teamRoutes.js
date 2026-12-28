@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createAccess, deleteAccess } from '../controllers/accessController.js';
+import { importFolders, lookUpRepo } from '../controllers/githubController.js';
 import { createPerson, deletePerson, updatePerson } from '../controllers/personController.js';
 import { createService, deleteService, updateService } from '../controllers/serviceController.js';
 import { createSampleTeam, getImpact, getTeam } from '../controllers/teamController.js';
@@ -8,8 +9,10 @@ import { validate } from '../middleware/validate.js';
 import {
   accessRules,
   idRule,
+  importRules,
   impactRules,
   personRules,
+  repoLinkRules,
   serviceRules,
 } from '../validators/teamValidators.js';
 
@@ -21,6 +24,9 @@ teamRoutes.use(requireAuth);
 teamRoutes.get('/team', getTeam);
 teamRoutes.post('/team/sample', createSampleTeam);
 teamRoutes.get('/impact', impactRules, validate, getImpact);
+
+teamRoutes.get('/github', repoLinkRules, validate, lookUpRepo);
+teamRoutes.post('/github/import', importRules, validate, importFolders);
 
 teamRoutes.post('/people', personRules, validate, createPerson);
 teamRoutes.put('/people/:id', idRule, personRules, validate, updatePerson);

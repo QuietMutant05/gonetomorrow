@@ -63,3 +63,14 @@ export const impactRules = [
     .matches(/^[a-f\d]{24}(,[a-f\d]{24}){0,19}$/i)
     .withMessage('Choose who is leaving'),
 ];
+
+export const repoLinkRules = [
+  query('link').isString().isLength({ min: 3, max: 300 }).withMessage('Paste a GitHub link'),
+];
+
+export const importRules = [
+  body('services').isArray({ min: 1, max: 12 }).withMessage('Tick at least one person'),
+  body('services.*.name').isString().trim().isLength({ min: 1, max: 60 }),
+  body('services.*.people').isArray({ min: 1, max: 3 }),
+  body('services.*.people.*').isString().trim().isLength({ min: 1, max: 60 }),
+];

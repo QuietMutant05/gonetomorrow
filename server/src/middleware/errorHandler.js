@@ -14,8 +14,8 @@ export function errorHandler(error, req, res, next) {
   }
 
   const status = error.status || 500;
-  if (status >= 500) {
-    // Keep the details in the server log and send the user a safe message.
+  if (status === 500) {
+    // Not one of our own errors: keep the details in the server log and send a safe message.
     console.error(error);
     return res.status(status).json({ message: 'Something went wrong on the server' });
   }

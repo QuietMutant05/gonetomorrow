@@ -204,7 +204,7 @@ select {
 
 .button:disabled {
   opacity: 0.6;
-  cursor: progress;
+  cursor: default;
 }
 
 .button-plain {
@@ -479,9 +479,14 @@ select {
 
 .inline-form {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
   align-items: end;
   gap: 1rem;
+}
+
+.inline-form .button,
+.inline-form .button-plain {
+  justify-self: start;
 }
 
 .field {
@@ -553,13 +558,7 @@ legend {
 }
 
 @media (max-width: 40rem) {
-  .card,
-  .inline-form {
+  .card {
     grid-template-columns: 1fr;
-  }
-
-  .inline-form .button,
-  .inline-form .button-plain {
-    justify-self: start;
   }
 }

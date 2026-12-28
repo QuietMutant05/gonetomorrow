@@ -54,6 +54,9 @@ export const api = {
   loadSampleTeam: () => request('/team/sample', { method: 'POST' }),
   getImpact: (awayIds) => request(`/impact?away=${awayIds.join(',')}`),
 
+  lookUpRepo: (link) => request(`/github?${new URLSearchParams({ link })}`),
+  importFolders: (services) => request('/github/import', { method: 'POST', body: { services } }),
+
   createPerson: (values) => request('/people', { method: 'POST', body: values }),
   updatePerson: (id, values) => request(`/people/${id}`, { method: 'PUT', body: values }),
   deletePerson: (id) => request(`/people/${id}`, { method: 'DELETE' }),

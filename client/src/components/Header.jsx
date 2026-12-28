@@ -18,6 +18,7 @@ export function Header() {
             </NavLink>
             <NavLink to="/people">People</NavLink>
             <NavLink to="/services">Services</NavLink>
+            <NavLink to="/import">From GitHub</NavLink>
           </nav>
           <div className="header-user">
             <span>{user.name}</span>
