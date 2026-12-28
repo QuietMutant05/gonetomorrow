@@ -1,0 +1,24 @@
+# One command to try the whole app: docker compose up --build
+services:
+  app:
+    build: .
+    ports:
+      - '4000:4000'
+    environment:
+      MONGODB_URI: mongodb://database:27017/gonetomorrow
+      # Only for trying it out on your own computer. Set your own JWT_SECRET anywhere else.
+      JWT_SECRET: ${JWT_SECRET:-only-for-trying-it-out}
+    depends_on:
+      database:
+        condition: service_healthy
+  database:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  mongo-data:

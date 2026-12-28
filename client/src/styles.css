@@ -106,6 +106,7 @@ select {
 
 .nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
 }
 
@@ -652,6 +653,15 @@ legend {
 }
 
 @media (max-width: 40rem) {
+  select {
+    max-width: 100%;
+  }
+
+  .history li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
   .card {
     grid-template-columns: 1fr;
   }

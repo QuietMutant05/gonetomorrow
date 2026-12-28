@@ -81,6 +81,18 @@ describe('POST /api/auth/login', () => {
   });
 });
 
+describe('guessing passwords', () => {
+  it('is stopped after 10 wrong tries', async () => {
+    const tryLogin = () =>
+      request(app).post('/api/auth/login').send({ email: asha.email, password: 'wrong-horse' });
+
+    const first = await tryLogin();
+    expect(first.status).toBe(401);
+    for (let i = 0; i < 10; i += 1) await tryLogin();
+    expect((await tryLogin()).status).toBe(429);
+  });
+});
+
 describe('GET /api/auth/me', () => {
   it('returns the logged-in user', async () => {
     const headers = await registerUser();
