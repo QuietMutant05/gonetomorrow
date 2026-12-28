@@ -6,20 +6,22 @@ import { ImpactPanel } from '../components/ImpactPanel.jsx';
 import { PersonPicker } from '../components/PersonPicker.jsx';
 import { RiskScore } from '../components/RiskScore.jsx';
 import { ServiceMap } from '../components/ServiceMap.jsx';
+import { WhatIfControls } from '../components/WhatIfControls.jsx';
 import { useTeam } from '../useTeam.js';
 
 export function MapPage() {
   const { team, error, change } = useTeam();
   const [awayIds, setAwayIds] = useState([]);
+  const [days, setDays] = useState(null);
   const [answer, setAnswer] = useState(null);
   const [impactError, setImpactError] = useState('');
 
-  // Ask the server again whenever the choice of people changes.
+  // Ask the server again whenever the people or the number of days change.
   useEffect(() => {
     if (awayIds.length === 0) return;
     let ignore = false;
     api
-      .getImpact(awayIds)
+      .getImpact(awayIds, days)
       .then((data) => {
         if (ignore) return;
         setAnswer(data);
@@ -29,10 +31,11 @@ export function MapPage() {
     return () => {
       ignore = true;
     };
-  }, [awayIds]);
+  }, [awayIds, days]);
 
   function handleToggle(id) {
-    setAwayIds(awayIds.includes(id) ? [] : [id]);
+    const isAway = awayIds.includes(id);
+    setAwayIds(isAway ? awayIds.filter((other) => other !== id) : [...awayIds, id]);
   }
 
   if (!team) {
@@ -42,22 +45,20 @@ export function MapPage() {
     return <EmptyTeam error={error} onLoadSample={() => change(api.loadSampleTeam)} />;
   }
 
-  // The answer counts only if it is for the people chosen now. Until it arrives, the map shows today.
-  const impact = answer?.awayIds.join() === awayIds.join() ? answer : null;
-  const states = {};
-  const ownersLeft = {};
-  for (const service of team.services) {
-    const result = impact?.services.find((item) => item.id === service.id);
-    states[service.id] = result?.state ?? service.state;
-    ownersLeft[service.id] = result?.ownersLeft ?? service.owners;
-  }
+  // The answer counts only if it is for the people and days chosen now.
+  // Until it arrives, the map shows today.
+  const isCurrent = answer?.awayIds.join() === awayIds.join() && answer.days === days;
+  const impact = isCurrent ? answer : null;
+  const states = Object.fromEntries(
+    (impact?.services ?? team.services).map((item) => [item.id, item]),
+  );
 
   return (
     <>
       <div className="title-row">
         <div>
           <h1>Who leaves tomorrow?</h1>
-          <p className="muted">Press a teammate to see what stops without them.</p>
+          <p className="muted">Press one or more teammates to see what stops without them.</p>
           {team.people.some((person) => person.isSample) && (
             <p className="tag">Sample team: these people are made up</p>
           )}
@@ -67,7 +68,8 @@ export function MapPage() {
 
       <ErrorMessage message={error || impactError} />
       <PersonPicker people={team.people} awayIds={awayIds} onToggle={handleToggle} />
-      <ServiceMap team={team} states={states} ownersLeft={ownersLeft} />
+      <WhatIfControls days={days} onChange={setDays} />
+      <ServiceMap team={team} states={states} />
       <p className="muted map-help">Each line runs from a service to one that needs it.</p>
       {impact && <ImpactPanel team={team} impact={impact} />}
     </>

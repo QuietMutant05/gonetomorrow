@@ -1,37 +1,74 @@
 import { describe, expect, it } from 'vitest';
 import { suggestBackup } from '../src/logic/backup.js';
-import { findDependents, wouldMakeCircle } from '../src/logic/graph.js';
+import { spreadFrom, wouldMakeCircle } from '../src/logic/graph.js';
 import { findImpact } from '../src/logic/impact.js';
-import { riskScore, serviceState } from '../src/logic/risk.js';
+import { findStates, riskScore } from '../src/logic/risk.js';
 
-function service(id, owners, { importance = 'Medium', dependsOn = [] } = {}) {
-  return { id, name: id, owners, importance, dependsOn };
+function service(id, owners, { importance = 'Medium', dependsOn = [], safeDays = 0 } = {}) {
+  return { id, name: id, owners, importance, dependsOn, safeDays };
 }
 
 const people = ['ana', 'ben', 'cy'].map((id) => ({ id, name: id }));
 
-describe('serviceState', () => {
+// { shop: 'thin', ... } is easier to read in a test than a list of objects.
+function statesOf(services, awayIds, days) {
+  const states = findStates(services, awayIds, days);
+  return Object.fromEntries(states.map((item) => [item.id, item.state]));
+}
+
+describe('findStates', () => {
   it('counts only the people who are still there', () => {
-    const shared = service('shop', ['ana', 'ben']);
-    expect(serviceState(shared)).toBe('safe');
-    expect(serviceState(shared, ['ana'])).toBe('thin');
-    expect(serviceState(shared, ['ana', 'ben'])).toBe('down');
+    const services = [service('shop', ['ana', 'ben'])];
+    expect(statesOf(services)).toEqual({ shop: 'safe' });
+    expect(statesOf(services, ['ana'])).toEqual({ shop: 'thin' });
+    expect(statesOf(services, ['ana', 'ben'])).toEqual({ shop: 'down' });
+  });
+
+  it('spreads trouble to every service that needs one that is down', () => {
+    const services = [
+      service('servers', ['ana']),
+      service('database', ['ben', 'cy'], { dependsOn: ['servers'] }),
+      service('shop', ['ben', 'cy'], { dependsOn: ['database'] }),
+      service('blog', ['ben', 'cy']),
+    ];
+    expect(statesOf(services, ['ana'])).toEqual({
+      servers: 'down',
+      database: 'hit',
+      shop: 'hit',
+      blog: 'safe',
+    });
+    // The reason is the nearest needed service, one step at a time.
+    expect(findStates(services, ['ana'])[2]).toMatchObject({ step: 2, causeId: 'database' });
+  });
+
+  it('lets a service wait during a holiday that is short enough', () => {
+    const services = [service('shop', ['ana'], { safeDays: 7 })];
+    expect(statesOf(services, ['ana'], 7)).toEqual({ shop: 'waits' });
+    expect(statesOf(services, ['ana'], 8)).toEqual({ shop: 'down' });
+    expect(statesOf(services, ['ana'])).toEqual({ shop: 'down' });
+  });
+
+  it('never waits for a service that has no owner at all', () => {
+    const services = [service('shop', [], { safeDays: 30 })];
+    expect(statesOf(services, ['ana'], 7)).toEqual({ shop: 'down' });
   });
 });
 
 describe('riskScore', () => {
-  it('is the share of importance points on services with fewer than two owners', () => {
+  const scoreOf = (services, awayIds) => riskScore(services, findStates(services, awayIds));
+
+  it('is the share of importance points on services that are not safe', () => {
     const services = [
       service('safe', ['ana', 'ben'], { importance: 'High' }), // 3 points, safe
-      service('thin', ['ana'], { importance: 'Medium' }), // 2 points, at risk
-      service('nobody', [], { importance: 'Low' }), // 1 point, at risk
+      service('thin', ['ana'], { importance: 'Medium' }), // 2 points, one person
+      service('nobody', [], { importance: 'Low' }), // 1 point, down
     ];
-    expect(riskScore(services)).toBe(50); // 3 of 6 points
-    expect(riskScore(services, ['ben'])).toBe(100);
+    expect(scoreOf(services)).toBe(50); // 3 of 6 points
+    expect(scoreOf(services, ['ben'])).toBe(100);
   });
 
   it('is 0 for a team with no services', () => {
-    expect(riskScore([])).toBe(0);
+    expect(scoreOf([])).toBe(0);
   });
 });
 
@@ -66,8 +103,8 @@ describe('graph', () => {
   ];
 
   it('finds what depends on a service, also through others', () => {
-    expect(findDependents(chain, ['servers'])).toEqual(['database', 'shop']);
-    expect(findDependents(chain, ['blog'])).toEqual([]);
+    expect(spreadFrom(chain, ['servers']).map((item) => item.id)).toEqual(['database', 'shop']);
+    expect(spreadFrom(chain, ['blog'])).toEqual([]);
   });
 
   it('spots a circle, short or long', () => {
@@ -106,5 +143,25 @@ describe('findImpact', () => {
 
   it('lists only their access', () => {
     expect(impact.accessToRemove.map((item) => item.id)).toEqual(['1']);
+  });
+
+  it('keeps the access of someone who is only on holiday', () => {
+    expect(findImpact(team, ['ana'], 14).accessToRemove).toEqual([]);
+  });
+
+  it('needs no cover for a service that can wait, even if something it needs is down', () => {
+    const services = [
+      service('servers', ['ana']),
+      service('login', ['ana'], { dependsOn: ['servers'], safeDays: 30 }),
+    ];
+    const holiday = findImpact({ people, services, access: [] }, ['ana'], 14);
+    expect(holiday.services[1].state).toBe('hit');
+    expect(holiday.handovers.map((item) => item.serviceId)).toEqual(['servers']);
+  });
+
+  it('can take two people away at once', () => {
+    const both = findImpact(team, ['ana', 'ben']);
+    expect(both.services.find((item) => item.id === 'blog').state).toBe('down');
+    expect(both.handovers.every((item) => item.backup.personId === 'cy')).toBe(true);
   });
 });

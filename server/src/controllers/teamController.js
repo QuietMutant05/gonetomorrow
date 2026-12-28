@@ -1,6 +1,6 @@
 import { httpError } from '../middleware/httpError.js';
 import { findImpact } from '../logic/impact.js';
-import { riskScore, serviceState } from '../logic/risk.js';
+import { findStates, riskScore } from '../logic/risk.js';
 import { Person } from '../models/Person.js';
 import { addSampleTeam } from '../sampleTeam.js';
 import { loadTeam } from '../teamStore.js';
@@ -19,20 +19,22 @@ export async function createSampleTeam(req, res) {
   res.status(201).json(await describeTeam(req.userId));
 }
 
-// GET /api/impact?away=id1,id2
+// GET /api/impact?away=id1,id2 or, for a holiday, /api/impact?away=id1&days=14
 export async function getImpact(req, res) {
   const team = await loadTeam(req.userId);
   const awayIds = req.query.away.split(',');
   const everyoneExists = awayIds.every((id) => team.people.some((person) => person.id === id));
   if (!everyoneExists) throw httpError(404, 'Person not found');
-  res.json(findImpact(team, awayIds));
+  const days = req.query.days ? Number(req.query.days) : undefined;
+  res.json(findImpact(team, awayIds, days));
 }
 
 async function describeTeam(accountId) {
   const team = await loadTeam(accountId);
+  const states = findStates(team.services);
   return {
     ...team,
-    services: team.services.map((service) => ({ ...service, state: serviceState(service) })),
-    score: riskScore(team.services),
+    services: team.services.map((service, index) => ({ ...service, ...states[index] })),
+    score: riskScore(team.services, states),
   };
 }

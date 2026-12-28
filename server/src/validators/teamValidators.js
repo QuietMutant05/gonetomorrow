@@ -46,6 +46,11 @@ export const serviceRules = [
     .withMessage(`Importance must be one of: ${IMPORTANCE_LEVELS.join(', ')}`),
   ...idList('owners', 'Owners'),
   ...idList('dependsOn', 'Needed services'),
+  body('safeDays')
+    .default(0)
+    .isInt({ min: 0, max: 365 })
+    .withMessage('Days must be a whole number from 0 to 365')
+    .toInt(),
 ];
 
 export const accessRules = [
@@ -62,6 +67,11 @@ export const impactRules = [
   query('away')
     .matches(/^[a-f\d]{24}(,[a-f\d]{24}){0,19}$/i)
     .withMessage('Choose who is leaving'),
+  // Left out when they leave for good.
+  query('days')
+    .optional()
+    .isInt({ min: 1, max: 365 })
+    .withMessage('Days must be a whole number from 1 to 365'),
 ];
 
 export const repoLinkRules = [

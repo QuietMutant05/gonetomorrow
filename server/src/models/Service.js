@@ -12,6 +12,8 @@ const serviceSchema = new mongoose.Schema(
     owners: [{ type: ObjectId, ref: 'Person' }],
     // The services this one needs to work.
     dependsOn: [{ type: ObjectId, ref: 'Service' }],
+    // How many days it can run with nobody looking after it. Used for holidays.
+    safeDays: { type: Number, min: 0, max: 365, default: 0 },
     isSample: { type: Boolean, default: false },
   },
   { timestamps: true },

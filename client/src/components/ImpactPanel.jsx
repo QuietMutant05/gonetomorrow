@@ -3,13 +3,14 @@ import { nameOf } from '../utils/names.js';
 // What to do about it: who should learn what, and which access to remove.
 export function ImpactPanel({ team, impact }) {
   const who = impact.awayIds.map((id) => nameOf(team.people, id)).join(' and ');
+  const onHoliday = impact.days !== null;
 
   return (
     <div className="columns">
       <section className="panel">
-        <h2>Hand over</h2>
+        <h2>{onHoliday ? 'Find cover' : 'Hand over'}</h2>
         {impact.handovers.length === 0 ? (
-          <p className="muted">Nothing. Every service {who} runs has two other people on it.</p>
+          <p className="muted">Nothing to do for the services that {who} can run.</p>
         ) : (
           <ul className="plain-list">
             {impact.handovers.map((handover) => (
@@ -22,7 +23,11 @@ export function ImpactPanel({ team, impact }) {
       <section className="panel">
         <h2>Access to remove</h2>
         {impact.accessToRemove.length === 0 ? (
-          <p className="muted">No access is listed for {who}.</p>
+          <p className="muted">
+            {onHoliday
+              ? `None. ${who} will be back, so the access stays.`
+              : `No access is listed for ${who}.`}
+          </p>
         ) : (
           <ul className="plain-list">
             {impact.accessToRemove.map((item) => (

@@ -31,8 +31,8 @@ export async function deleteService(req, res) {
   res.status(204).end();
 }
 
-function pickFields({ name, importance, owners, dependsOn }) {
-  return { name, importance, owners, dependsOn };
+function pickFields({ name, importance, owners, dependsOn, safeDays }) {
+  return { name, importance, owners, dependsOn, safeDays };
 }
 
 // The owners and the needed services have to exist in this account.

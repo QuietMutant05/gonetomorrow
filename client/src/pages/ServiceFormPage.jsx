@@ -7,7 +7,7 @@ import { Field } from '../components/Field.jsx';
 import { IMPORTANCE_LEVELS } from '../constants.js';
 import { useTeam } from '../useTeam.js';
 
-const EMPTY_SERVICE = { name: '', importance: 'Medium', owners: [], dependsOn: [] };
+const EMPTY_SERVICE = { name: '', importance: 'Medium', owners: [], dependsOn: [], safeDays: 0 };
 
 // One page for both jobs: /services/new has no id, /services/:id/edit has one.
 export function ServiceFormPage() {
@@ -34,6 +34,7 @@ function ServiceForm({ id, service, team }) {
   const [importance, setImportance] = useState(service.importance);
   const [owners, setOwners] = useState(service.owners);
   const [dependsOn, setDependsOn] = useState(service.dependsOn);
+  const [safeDays, setSafeDays] = useState(service.safeDays);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -41,7 +42,7 @@ function ServiceForm({ id, service, team }) {
     event.preventDefault();
     setSaving(true);
     setError(null);
-    const values = { name, importance, owners, dependsOn };
+    const values = { name, importance, owners, dependsOn, safeDays };
     try {
       if (id) await api.updateService(id, values);
       else await api.createService(values);
@@ -74,6 +75,15 @@ function ServiceForm({ id, service, team }) {
             <option key={level}>{level}</option>
           ))}
         </Field>
+        <Field
+          label="Days it can run by itself"
+          type="number"
+          min={0}
+          max={365}
+          value={safeDays}
+          onChange={(event) => setSafeDays(event.target.value)}
+          error={error?.fieldErrors.safeDays}
+        />
         <CheckboxList
           legend="Who can run it alone?"
           help="Tick someone only if they could fix it at night without calling anyone."

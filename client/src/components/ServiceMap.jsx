@@ -3,8 +3,8 @@ import { CARD, layoutMap } from '../utils/mapLayout.js';
 import { nameOf } from '../utils/names.js';
 
 // Draws the services as cards and the "needs" links as lines behind them.
-// `states` says how each service is doing, for example { "<service id>": "down" }.
-export function ServiceMap({ team, states, ownersLeft }) {
+// `states` holds one entry for each service id: { state, ownersLeft, step, causeId }.
+export function ServiceMap({ team, states }) {
   const { positions, lines, width, height } = layoutMap(team.services);
 
   return (
@@ -12,30 +12,54 @@ export function ServiceMap({ team, states, ownersLeft }) {
       <div className="map" style={{ width, height }}>
         <svg width={width} height={height} aria-hidden="true">
           {lines.map((line) => (
-            <path key={line.id} d={line.path} className={`map-line line-${states[line.from]}`} />
+            <path
+              key={line.id}
+              d={line.path}
+              className={isBroken(states[line.from]) ? 'map-line line-broken' : 'map-line'}
+            />
           ))}
         </svg>
         <ul>
           {team.services.map((service) => (
-            <li
+            <ServiceCard
               key={service.id}
-              className={`map-card state-${states[service.id]}`}
-              style={{
-                left: positions[service.id].x,
-                top: positions[service.id].y,
-                width: CARD.width,
-                height: CARD.height,
-              }}
-            >
-              <strong>{service.name}</strong>
-              <span className="map-owners">
-                {ownersLeft[service.id].map((id) => nameOf(team.people, id)).join(', ') || 'Nobody'}
-              </span>
-              <span className="map-state">{STATE_LABELS[states[service.id]]}</span>
-            </li>
+              service={service}
+              team={team}
+              status={states[service.id]}
+              position={positions[service.id]}
+            />
           ))}
         </ul>
       </div>
     </div>
+  );
+}
+
+function isBroken({ state }) {
+  return state === 'down' || state === 'hit';
+}
+
+function ServiceCard({ service, team, status, position }) {
+  const { state, ownersLeft, step = 0, causeId } = status;
+  const label = causeId ? `Needs ${nameOf(team.services, causeId)}` : STATE_LABELS[state];
+
+  return (
+    <li
+      className={`map-card state-${state}`}
+      style={{
+        left: position.x,
+        top: position.y,
+        width: CARD.width,
+        height: CARD.height,
+        // Each step away turns red a little later, so you can watch the trouble spread.
+        transitionDelay: `${step * 0.35}s`,
+      }}
+    >
+      <strong>{service.name}</strong>
+      <span className="map-owners">
+        {ownersLeft.map((id) => nameOf(team.people, id)).join(', ') || 'Nobody'}
+      </span>
+      <span className="map-state">{label}</span>
+    </li>
   );
 }

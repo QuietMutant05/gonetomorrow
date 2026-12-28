@@ -11,7 +11,7 @@ export function RiskScore({ now, after }) {
       <div className="score-bar">
         <div style={{ width: `${shown}%` }} />
       </div>
-      <p className="score-help">Share of the work that hangs on one person or nobody</p>
+      <p className="score-help">Share of the work that isn’t safe, by importance</p>
     </div>
   );
 }

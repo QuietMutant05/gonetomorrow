@@ -28,6 +28,7 @@ export function toPlainService(service) {
     importance: service.importance,
     owners: service.owners.map(String),
     dependsOn: service.dependsOn.map(String),
+    safeDays: service.safeDays,
     isSample: service.isSample,
   };
 }

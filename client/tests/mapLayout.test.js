@@ -30,6 +30,13 @@ describe('layoutMap', () => {
     ]);
   });
 
+  it('runs a line below the cards when it skips a column', () => {
+    const skipping = lines.find((line) => line.id === 'servers-shop');
+    const direct = lines.find((line) => line.id === 'servers-database');
+    expect(skipping.path).toContain('L');
+    expect(direct.path).not.toContain('L');
+  });
+
   it('copes with an empty team', () => {
     expect(layoutMap([]).lines).toEqual([]);
   });

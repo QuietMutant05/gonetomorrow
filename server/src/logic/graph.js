@@ -1,23 +1,27 @@
-// Walks from some services to everything that needs them, directly or through others.
+// Follows trouble from some services to everything that needs them, directly or through others.
 // This is a breadth-first search: look at the neighbours, then at their neighbours, and so on.
-export function findDependents(services, startIds) {
-  const found = [];
+// `step` is how far away a service is, and `causeId` is the needed service that brought it down.
+export function spreadFrom(services, startIds) {
+  const reached = [];
   const seen = new Set(startIds);
   let current = startIds;
 
-  while (current.length > 0) {
-    const next = services.filter(
-      (service) => !seen.has(service.id) && service.dependsOn.some((id) => current.includes(id)),
-    );
-    next.forEach((service) => seen.add(service.id));
-    found.push(...next.map((service) => service.id));
-    current = next.map((service) => service.id);
+  for (let step = 1; current.length > 0; step += 1) {
+    const next = [];
+    for (const service of services) {
+      const causeId = service.dependsOn.find((id) => current.includes(id));
+      if (!causeId || seen.has(service.id)) continue;
+      seen.add(service.id);
+      next.push(service.id);
+      reached.push({ id: service.id, step, causeId });
+    }
+    current = next;
   }
-  return found;
+  return reached;
 }
 
 // A circle means that A needs B and B, maybe through others, needs A.
 export function wouldMakeCircle(services, serviceId, dependsOn) {
-  const needsThisService = findDependents(services, [serviceId]);
-  return dependsOn.some((id) => id === serviceId || needsThisService.includes(id));
+  const needThisService = spreadFrom(services, [serviceId]).map((item) => item.id);
+  return dependsOn.some((id) => id === serviceId || needThisService.includes(id));
 }

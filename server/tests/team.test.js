@@ -31,6 +31,11 @@ async function addService(name, fields = {}) {
   return res.body.service;
 }
 
+function namesWithState(team, impact, state) {
+  const ids = impact.services.filter((item) => item.state === state).map((item) => item.id);
+  return team.services.filter((item) => ids.includes(item.id)).map((item) => item.name);
+}
+
 describe('people', () => {
   it('adds, renames and lists a person', async () => {
     const { id } = await addPerson('Asha');
@@ -136,11 +141,28 @@ describe('GET /api/impact', () => {
     const res = await get(`/impact?away=${meera.id}`);
 
     expect(res.status).toBe(200);
-    const down = res.body.services.filter((item) => item.state === 'down').map((item) => item.id);
-    const names = team.services.filter((item) => down.includes(item.id)).map((item) => item.name);
-    expect(names).toEqual(['Cloud servers', 'Log-in']);
+    expect(namesWithState(team, res.body, 'down')).toEqual(['Cloud servers', 'Log-in']);
+    expect(namesWithState(team, res.body, 'hit')).toEqual([
+      'Database',
+      'Email sender',
+      'Order reports',
+      'Payments',
+      'Website',
+    ]);
     expect(res.body.scoreAfter).toBeGreaterThan(res.body.scoreNow);
     expect(res.body.accessToRemove).toHaveLength(3);
+  });
+
+  it('counts what can wait during a holiday', async () => {
+    const team = (await post('/team/sample')).body;
+    const meera = team.people.find((person) => person.name === 'Meera');
+
+    const res = await get(`/impact?away=${meera.id}&days=2`);
+
+    expect(namesWithState(team, res.body, 'down')).toEqual([]);
+    expect(namesWithState(team, res.body, 'waits')).toEqual(['Cloud servers', 'Log-in']);
+    expect(res.body.accessToRemove).toEqual([]);
+    expect((await get(`/impact?away=${meera.id}&days=0`)).status).toBe(400);
   });
 
   it('refuses nobody, a broken id and a person who does not exist', async () => {

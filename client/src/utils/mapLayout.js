@@ -43,15 +43,29 @@ export function layoutMap(services) {
     positions,
     lines,
     width: columns * (CARD.width + GAP.x) - GAP.x,
-    height: rows * (CARD.height + GAP.y) - GAP.y,
+    height: rows * (CARD.height + GAP.y),
   };
 }
 
 // A curve from the right edge of one card to the left edge of the other.
 function linePath(from, to) {
-  const startX = from.x + CARD.width;
-  const startY = from.y + CARD.height / 2;
-  const endY = to.y + CARD.height / 2;
-  const middleX = (startX + to.x) / 2;
-  return `M ${startX} ${startY} C ${middleX} ${startY}, ${middleX} ${endY}, ${to.x} ${endY}`;
+  const start = { x: from.x + CARD.width, y: from.y + CARD.height / 2 };
+  const end = { x: to.x, y: to.y + CARD.height / 2 };
+  if (end.x - start.x <= GAP.x) return `M ${start.x} ${start.y} ${curve(start, end)}`;
+
+  // There are other columns in between, so run below the cards, in the space between two rows.
+  const laneY = Math.max(from.y, to.y) + CARD.height + GAP.y / 2;
+  const laneStart = { x: start.x + GAP.x, y: laneY };
+  const laneEnd = { x: end.x - GAP.x, y: laneY };
+  return [
+    `M ${start.x} ${start.y}`,
+    curve(start, laneStart),
+    `L ${laneEnd.x} ${laneEnd.y}`,
+    curve(laneEnd, end),
+  ].join(' ');
+}
+
+function curve(from, to) {
+  const middleX = (from.x + to.x) / 2;
+  return `C ${middleX} ${from.y}, ${middleX} ${to.y}, ${to.x} ${to.y}`;
 }

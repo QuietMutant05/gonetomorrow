@@ -11,16 +11,16 @@ const PEOPLE = [
   ['Dev', 'Frontend engineer'],
 ];
 
-// name, importance, who can run it, what it needs
+// name, importance, who can run it, what it needs, days it can run with nobody looking after it
 const SERVICES = [
-  ['Cloud servers', 'High', ['Meera'], []],
-  ['Database', 'High', ['Meera', 'Arjun'], ['Cloud servers']],
-  ['Log-in', 'High', ['Meera'], ['Database']],
-  ['Payments', 'High', ['Arjun', 'Kabir'], ['Database', 'Log-in']],
-  ['Email sender', 'Low', ['Kabir'], ['Cloud servers']],
-  ['Order reports', 'Medium', ['Zoya'], ['Database']],
-  ['Website', 'High', ['Dev', 'Arjun'], ['Log-in', 'Payments']],
-  ['Help centre', 'Low', ['Dev'], []],
+  ['Cloud servers', 'High', ['Meera'], [], 3],
+  ['Database', 'High', ['Meera', 'Arjun'], ['Cloud servers'], 1],
+  ['Log-in', 'High', ['Meera'], ['Database'], 30],
+  ['Payments', 'High', ['Arjun', 'Kabir'], ['Database', 'Log-in'], 0],
+  ['Email sender', 'Low', ['Kabir'], ['Cloud servers'], 7],
+  ['Order reports', 'Medium', ['Zoya'], ['Database'], 14],
+  ['Website', 'High', ['Dev', 'Arjun'], ['Log-in', 'Payments'], 2],
+  ['Help centre', 'Low', ['Dev'], [], 60],
 ];
 
 const ACCESS = [
@@ -43,13 +43,14 @@ export async function addSampleTeam(account) {
 
   // One at a time and in this order, because a service can only point to one that already exists.
   const serviceId = {};
-  for (const [name, importance, owners, dependsOn] of SERVICES) {
+  for (const [name, importance, owners, dependsOn, safeDays] of SERVICES) {
     const service = await Service.create({
       account,
       name,
       importance,
       owners: owners.map((owner) => personId[owner]),
       dependsOn: dependsOn.map((needed) => serviceId[needed]),
+      safeDays,
       isSample: true,
     });
     serviceId[name] = service.id;

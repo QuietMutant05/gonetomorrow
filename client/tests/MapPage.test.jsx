@@ -11,7 +11,15 @@ const team = {
     { id: 'p2', name: 'Ravi', role: '', isSample: false },
   ],
   services: [
-    { id: 's1', name: 'Shop', importance: 'High', owners: ['p1'], dependsOn: [], state: 'thin' },
+    {
+      id: 's1',
+      name: 'Shop',
+      importance: 'High',
+      owners: ['p1'],
+      dependsOn: [],
+      ownersLeft: ['p1'],
+      state: 'thin',
+    },
   ],
   access: [],
   score: 100,
@@ -19,6 +27,7 @@ const team = {
 
 const impact = {
   awayIds: ['p1'],
+  days: null,
   scoreNow: 100,
   scoreAfter: 100,
   services: [{ id: 's1', state: 'down', ownersLeft: [] }],
@@ -71,4 +80,15 @@ it('offers the sample team when there is nothing yet', async () => {
 
   expect(load).toHaveBeenCalled();
   expect(await screen.findByText('Shop')).toBeTruthy();
+});
+
+it('asks about a holiday with the number of days', async () => {
+  api.getImpact.mockResolvedValue({ ...impact, days: 14, accessToRemove: [] });
+  openPage();
+
+  await userEvent.click(await screen.findByRole('button', { name: /Asha/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'On holiday' }));
+
+  expect(await screen.findByText('Find cover')).toBeTruthy();
+  expect(api.getImpact).toHaveBeenLastCalledWith(['p1'], 14);
 });
