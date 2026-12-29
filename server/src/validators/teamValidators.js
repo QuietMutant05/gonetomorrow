@@ -1,5 +1,5 @@
 import { body, param, query } from 'express-validator';
-import { ACCESS_LEVELS, IMPORTANCE_LEVELS } from '../constants.js';
+import { ACCESS_LEVELS, HISTORY_KINDS, IMPORTANCE_LEVELS } from '../constants.js';
 
 function requiredText(field, label) {
   return body(field)
@@ -72,6 +72,16 @@ export const accessRules = [
 export const handoverRules = [
   body('service').isString().isMongoId().withMessage('Choose a service'),
   body('person').isString().isMongoId().withMessage('Choose a person'),
+];
+
+// Left out to get every kind.
+export const historyRules = [
+  query('kind')
+    .optional()
+    .isString()
+    .bail()
+    .isIn(HISTORY_KINDS)
+    .withMessage(`Kind must be one of: ${HISTORY_KINDS.join(', ')}`),
 ];
 
 // ?away=id1,id2: one or more MongoDB ids (24 characters each) with commas between them.

@@ -6,9 +6,11 @@ import { LogEntry } from '../models/LogEntry.js';
 import { Service } from '../models/Service.js';
 import { loadTeam, toPlainHandover } from '../teamStore.js';
 
-// GET /api/history: the latest 100 entries
+// GET /api/history: the latest 100 entries or, for one kind, /api/history?kind=access
 export async function getHistory(req, res) {
-  const entries = await LogEntry.find({ account: req.userId }).sort({ createdAt: -1 }).limit(100);
+  const filter = { account: req.userId };
+  if (req.query.kind) filter.kind = req.query.kind;
+  const entries = await LogEntry.find(filter).sort({ createdAt: -1 }).limit(100);
   res.json({
     entries: entries.map(({ id, kind, text, createdAt }) => ({ id, kind, text, createdAt })),
   });

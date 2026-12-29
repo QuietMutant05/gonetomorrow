@@ -6,8 +6,16 @@ import { HANDOVER_STEPS } from '../constants.js';
 import { useTeam } from '../useTeam.js';
 import { nameOf } from '../utils/names.js';
 
+// The buttons above the history. `kind` is null for every kind.
+const HISTORY_FILTERS = [
+  { kind: null, label: 'All', empty: 'Finished handovers and removed access show up here.' },
+  { kind: 'handover', label: 'Handovers', empty: 'Finished handovers show up here.' },
+  { kind: 'access', label: 'Access', empty: 'Removed access shows up here.' },
+];
+
 export function HandoversPage() {
   const { team, error, change } = useTeam();
+  const [filter, setFilter] = useState(HISTORY_FILTERS[0]);
   const [entries, setEntries] = useState([]);
   const [historyError, setHistoryError] = useState('');
 
@@ -15,13 +23,17 @@ export function HandoversPage() {
   useEffect(() => {
     let ignore = false;
     api
-      .getHistory()
-      .then((data) => !ignore && setEntries(data.entries))
+      .getHistory(filter.kind)
+      .then((data) => {
+        if (ignore) return;
+        setEntries(data.entries);
+        setHistoryError('');
+      })
       .catch((err) => !ignore && setHistoryError(err.message));
     return () => {
       ignore = true;
     };
-  }, [team]);
+  }, [filter, team]);
 
   return (
     <>
@@ -46,9 +58,20 @@ export function HandoversPage() {
 
       <section className="panel">
         <h2>History</h2>
-        {entries.length === 0 && (
-          <p className="muted">Finished handovers and removed access show up here.</p>
-        )}
+        <div className="what-if" role="group" aria-label="Which history?">
+          {HISTORY_FILTERS.map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              className="choice"
+              aria-pressed={option === filter}
+              onClick={() => setFilter(option)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        {entries.length === 0 && <p className="muted">{filter.empty}</p>}
         <ul className="plain-list history">
           {entries.map((entry) => (
             <li key={entry.id}>

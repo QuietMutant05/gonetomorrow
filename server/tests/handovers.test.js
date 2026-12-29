@@ -95,3 +95,23 @@ describe('removing access', () => {
     ]);
   });
 });
+
+describe('GET /api/history', () => {
+  it('gives every entry, or only the kind that was asked for', async () => {
+    const { handover } = (await startHandover('Cloud servers', 'Kabir')).body;
+    for (let step = 1; step <= 4; step += 1) await send('patch', `/handovers/${handover.id}/steps`);
+    await send('delete', `/access/${team.access[0].id}`);
+
+    const kindsIn = async (path) =>
+      (await send('get', path)).body.entries.map((entry) => entry.kind);
+    expect(await kindsIn('/history')).toEqual(['access', 'handover']);
+    expect(await kindsIn('/history?kind=handover')).toEqual(['handover']);
+    expect(await kindsIn('/history?kind=access')).toEqual(['access']);
+  });
+
+  it('refuses an unknown, an empty and a repeated kind', async () => {
+    expect((await send('get', '/history?kind=other')).status).toBe(400);
+    expect((await send('get', '/history?kind=')).status).toBe(400);
+    expect((await send('get', '/history?kind=access&kind=access')).status).toBe(400);
+  });
+});

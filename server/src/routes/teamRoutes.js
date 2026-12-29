@@ -15,6 +15,7 @@ import { validate } from '../middleware/validate.js';
 import {
   accessRules,
   handoverRules,
+  historyRules,
   idRule,
   importRules,
   impactRules,
@@ -48,7 +49,7 @@ teamRoutes.delete('/services/:id', idRule, validate, deleteService);
 teamRoutes.post('/access', accessRules, validate, createAccess);
 teamRoutes.delete('/access/:id', idRule, validate, removeAccess);
 
-teamRoutes.get('/history', getHistory);
+teamRoutes.get('/history', historyRules, validate, getHistory);
 teamRoutes.post('/handovers', handoverRules, validate, startHandover);
 teamRoutes.patch('/handovers/:id/steps', idRule, validate, finishNextStep);
 teamRoutes.delete('/handovers/:id', idRule, validate, cancelHandover);

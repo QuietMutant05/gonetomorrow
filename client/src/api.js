@@ -75,5 +75,6 @@ export const api = {
   startHandover: (values) => request('/handovers', { method: 'POST', body: values }),
   finishNextStep: (id) => request(`/handovers/${id}/steps`, { method: 'PATCH' }),
   cancelHandover: (id) => request(`/handovers/${id}`, { method: 'DELETE' }),
-  getHistory: () => request('/history'),
+  // `kind` is left out to get every kind.
+  getHistory: (kind) => request(`/history${kind ? `?kind=${kind}` : ''}`),
 };
