@@ -6,3 +6,7 @@ export function nameOf(items, id) {
 export function servicesRunBy(team, personId) {
   return team.services.filter((service) => service.owners.includes(personId));
 }
+
+export function servicesOnlyRunBy(team, personId) {
+  return servicesRunBy(team, personId).filter((service) => service.owners.length === 1);
+}

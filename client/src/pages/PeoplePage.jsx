@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { ErrorMessage } from '../components/ErrorMessage.jsx';
 import { Field } from '../components/Field.jsx';
 import { useTeam } from '../useTeam.js';
-import { servicesRunBy } from '../utils/names.js';
+import { servicesOnlyRunBy, servicesRunBy } from '../utils/names.js';
 
 export function PeoplePage() {
   const { team, error, saving, change } = useTeam();
@@ -58,6 +58,7 @@ export function PeoplePage() {
 
 function PersonCard({ person, team }) {
   const runs = servicesRunBy(team, person.id).map((service) => service.name);
+  const onlyTheyRun = servicesOnlyRunBy(team, person.id).length;
   const accessCount = team.access.filter((item) => item.personId === person.id).length;
 
   return (
@@ -71,6 +72,7 @@ function PersonCard({ person, team }) {
       </div>
       <div>
         <p>{runs.length > 0 ? `Runs ${runs.join(', ')}` : 'Runs nothing yet'}</p>
+        <p>Only they can run: {onlyTheyRun}</p>
         <p className="muted">
           Access to {accessCount} {accessCount === 1 ? 'system' : 'systems'}
         </p>
